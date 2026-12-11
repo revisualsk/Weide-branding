@@ -341,28 +341,21 @@ button:focus-visible { outline: 2px solid var(--c-cream); outline-offset: 4px; }
     linear-gradient(8deg, #3e101d, #6a2233 70%, #7f3040);
 }
 
+/* The wax seal sits on the flap tip (59% of the envelope = 90.8% of the 65% flap) and
+   lifts with the flap in one piece; seen from behind it is hidden like the flap's face. */
 .seal {
   position: absolute;
-  z-index: 7;
   left: 50%;
-  top: 59%;
+  top: 90.8%;
   width: 20%;
   aspect-ratio: 1;
-  transform: translate(-50%, -50%) rotate(5deg);
-  filter: drop-shadow(0 5px 5px #3a160b99) drop-shadow(0 1px 1px #3a160bb0);
-}
-
-.seal-half {
-  position: absolute;
-  inset: 0;
+  transform: translate(-50%, -50%) translateZ(1px) rotate(5deg);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   background: url("assets/wax-seal.webp") center / contain no-repeat;
-  /* Patina: quieter, older gold. */
-  filter: sepia(.35) saturate(.78) brightness(.9) contrast(1.06);
+  /* Patina: quieter, older gold, with its own shadow on the paper. */
+  filter: sepia(.35) saturate(.78) brightness(.9) contrast(1.06) drop-shadow(0 5px 5px #3a160b99) drop-shadow(0 1px 1px #3a160bb0);
 }
-
-/* The halves share an irregular edge so the split follows the same wax impression. */
-.seal-left { clip-path: polygon(0 0, 59% 0, 52% 31%, 57% 47%, 46% 63%, 48% 81%, 40% 100%, 0 100%); }
-.seal-right { clip-path: polygon(59% 0, 100% 0, 100% 100%, 40% 100%, 48% 81%, 46% 63%, 57% 47%, 52% 31%); }
 
 /* Specular glint that follows the pointer on desktop. */
 .seal::after {
@@ -470,22 +463,23 @@ button:focus-visible { outline: 2px solid var(--c-cream); outline-offset: 4px; }
   letter-spacing: 0;
 }
 
-.letter h2 {
-  margin: 0;
-  font-size: clamp(34px, 5vh, 48px);
-  line-height: 1;
-  font-weight: 300;
-  color: var(--brown);
-  text-wrap: balance;
+/* The whole letter is handwritten: one script, ink brown, written straight onto the paper. */
+.letter h2, .letter p:not(.imprint) {
+  font-family: "Pinyon Script", var(--serif);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0;
+  color: var(--ink-hand);
 }
 
-/* The script word sits on the caps line, a size larger and slightly raised. */
-.letter h2 .caps { display: block; }
-.letter h2 .script {
-  display: block;
-  font-size: .86em;
-  line-height: 1.05;
-  margin-top: .16em;
+.letter { --ink-hand: #3d2b20; }
+
+.letter h2 {
+  margin: 0 auto;
+  max-width: 15em;
+  font-size: clamp(36px, 5.2vh, 46px);
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
 .letter h2:focus { outline: none; }
@@ -591,30 +585,21 @@ button:focus-visible { outline: 2px solid var(--c-cream); outline-offset: 4px; }
 
 .letter p {
   margin: 0 auto;
-  max-width: 40ch;
-  color: #4b3b2fe6;
-  font-size: clamp(.94rem, 1.15vw, 1rem);
-  line-height: 1.7;
+  max-width: 24em;
+  font-size: clamp(25px, 2.1vw, 28px);
+  line-height: 1.38;
   text-wrap: pretty;
 }
 
-.letter p + p { margin-top: 10px; }
+.letter p + p { margin-top: .5em; }
 
-.letter .closing {
-  margin-top: clamp(14px, 2.4vh, 20px);
-  font-style: italic;
-  font-size: clamp(1rem, 1.3vw, 1.08rem);
-  color: var(--brown);
-}
+.letter .closing { margin-top: .8em; }
 
 .letter .signature {
-  margin-top: clamp(12px, 2.2vh, 20px);
-  color: var(--brown);
-  font-size: clamp(26px, 3.6vh, 34px);
-  line-height: 1;
+  margin-top: .45em;
+  font-size: clamp(38px, 4.6vh, 46px);
+  line-height: 1.1;
 }
-.signature .script { font-size: 1.5em; margin-right: .08em; }
-.signature .caps { font-size: .72em; letter-spacing: .02em; }
 
 .flourish {
   display: block;
@@ -657,29 +642,15 @@ button:focus-visible { outline: 2px solid var(--c-cream); outline-offset: 4px; }
 
 /* ---------- Handwriting ---------- */
 
-.pen {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 3;
-  width: 34px;
-  aspect-ratio: 48 / 56;
-  opacity: 0;
-  pointer-events: none;
-  filter: drop-shadow(3px 5px 4px #2b1f1759);
-  transition: opacity .35s ease;
-}
-.pen svg { display: block; width: 100%; height: 100%; }
-
 @media (prefers-reduced-motion: no-preference) {
   /* Each word carries a soft ink edge that runs across it from left to right. The vertical
      padding lets the mask cover ascenders and descenders without moving the line. */
   .will-write:not(.is-written) .w {
-    padding-block: .35em;
-    -webkit-mask: linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 260% 100% no-repeat;
-    mask: linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 260% 100% no-repeat;
+    padding-block: .6em;
+    -webkit-mask: linear-gradient(100deg, #000 42%, transparent 52%) 100% 0 / 300% 100% no-repeat;
+    mask: linear-gradient(100deg, #000 42%, transparent 52%) 100% 0 / 300% 100% no-repeat;
   }
-  .is-writing .w { animation: ink var(--wd, .3s) var(--wt, 0s) cubic-bezier(.3, .1, .6, 1) both; }
+  .is-writing .w { animation: ink var(--wd, .3s) var(--wt, 0s) linear both; }
 
   .will-write:not(.is-written) .flourish path { stroke-dasharray: 1; stroke-dashoffset: 1; }
   .is-writing .flourish path { animation: drawLine .9s var(--wt, 0s) cubic-bezier(.4, 0, .2, 1) both; }
@@ -738,6 +709,13 @@ button:focus-visible { outline: 2px solid var(--c-cream); outline-offset: 4px; }
 .is-ready .envelope { animation: envelopeIn 1.25s .25s var(--ease-out) both; }
 .is-ready .open-label { animation: revealInk .8s .6s var(--ease-out) both; }
 .is-ready .open-label::after { animation: sheen 1.4s 1.25s var(--ease-out) both; }
+/* Once the envelope has been opened the entrance is over for good: hiding the sealed view
+   while the letter is measured must not play it again (that was a blurred second fade-in). */
+.is-entered .intro .line > *,
+.is-entered .intro p,
+.is-entered .envelope,
+.is-entered .open-label::after { animation: none; }
+.experience.is-entered:not([data-state="opening"]) .open-label { animation: none; }
 
 @keyframes settleRoom { from { transform: scale(1.09); filter: brightness(.6); } }
 @keyframes lineUp { from { transform: translateY(108%); } }
@@ -792,10 +770,10 @@ button:focus-visible { outline: 2px solid var(--c-cream); outline-offset: 4px; }
   .masthead { padding-top: 22px; }
   .stage { padding-block: 16px 28px; }
   .intro h1 { font-size: clamp(44px, 14.5vw, 56px); }
-  .letter h2 { font-size: 28px; }
+  .letter h2 { font-size: 32px; }
   .letter { padding-block: 24px 16px; }
-  .letter p { font-size: .9rem; }
-  .letter .signature { font-size: 24px; }
+  .letter p { font-size: 23px; }
+  .letter .signature { font-size: 36px; }
 }
 
 @media (max-height: 700px) {

@@ -27,13 +27,13 @@ Naostro na https://www.revisual.sk/vianoce-2026/ (repozitár `revisualsk/revisua
 
 Typografia a tlačidlá podľa revisual.sk: titulky Fraunces Light s kurzívou v hnedom tóne, texty a ovládanie v Syne, krémové pilulkové tlačidlo so šípkou (ako `.btn--light`), odkaz s podčiarknutím (ako `.link-arrow`). Po načítaní fontov nadpis vyjde po riadkoch zospodu, obálka sa zaostrí a po tlačidle prejde jemný lesk.
 
-List je redakčná karta na teplom papieri: verzálky Fraunces s písaným slovom (Pinyon Script), fotografia stromčeka v reliéfnej paspartu s bočnými popiskami, text v Syne a podpis s ornamentom. Svetielka na stromčeku sú umiestnené na skutočné žiarovky z fotografie a po otvorení sa trblietajú a blikajú, hviezda žiari (pri `prefers-reduced-motion` svietia staticky).
+List je karta na teplom papieri: celý text je písaný (Pinyon Script) a po vysunutí listu sa slovo po slove dopisuje na papier, bez pera či ruky (ťuknutím na list sa dopíše hneď). Fotografia stromčeka je v reliéfnej paspartu s bočnými popiskami, pod podpisom je ornament. Svetielka na stromčeku sú umiestnené na skutočné žiarovky z fotografie a po otvorení sa trblietajú a blikajú, hviezda žiari (pri `prefers-reduced-motion` svietia staticky).
 
-## Réžia (≈ 2,75 s)
+## Réžia (≈ 3 s, potom ≈ 12 s písania)
 
-1. 0 – 0,56 s: obálka sa vyrovná, pečať povolí a praskne pozdĺž odtlačku
-2. 0,28 – 1,08 s: chlopňa sa odklopí okolo horného ohybu, mení sa svetlo, ukáže sa podšívka
-3. 1,0 – 2,75 s: ten istý list sa vysúva spoza prednej hrany (orezáva ho geometria záhybov aj premietnutej chlopne) a jedným pohybom sa usadí do čitateľnej polohy, obálka klesne a zmizne
-4. potom sa rozsvieti hviezda a stromček sa začne trblietať
+1. 0 – 0,52 s: obálka sa vyrovná, pečať sa jemne zatlačí
+2. 0,12 – 0,94 s: chlopňa sa odklopí okolo horného ohybu a celá pečať sa zdvihne s ňou (nepraská), ukáže sa podšívka
+3. 0,9 – 2,25 s: ten istý list sa vyťahuje z vrecka obálky (list hore, obálka dole) a kým celý nevyjde, kryjú ho predné záhyby
+4. 2,25 – 3 s: list sa priblíži do čitateľnej polohy, obálka odíde a zmizne; potom sa text dopisuje, rozsvieti sa hviezda a stromček sa trblieta
 
 `prefers-reduced-motion`: list sa zobrazí hneď. Bez JavaScriptu sa zobrazí iba list. Po odhalení dostane fokus nadpis listu. Ak chýbajú obrázky, list zostane čistý a čitateľný.

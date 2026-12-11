@@ -18,8 +18,6 @@
   const flapLining = $(".flap-lining");
   const flapShadow = $(".flap-shadow");
   const seal = $(".seal");
-  const sealLeft = $(".seal-left");
-  const sealRight = $(".seal-right");
   const letterView = $(".letter-view");
   const letter = $(".letter");
   const wishTitle = $("#wish-title");
@@ -30,7 +28,7 @@
   const PERSPECTIVE = 900; // matches .envelope { perspective }
   const REST_ROTATION = -3.2; // matches .envelope-scene rotateZ
   const FLAP_HEIGHT = 0.65; // matches .flap height
-  const SEAL_TRANSFORM = "translate(-50%, -50%) rotate(5deg)";
+  const SEAL_TRANSFORM = "translate(-50%, -50%) translateZ(1px) rotate(5deg)"; // matches .seal
   // Lower edge of the flap, in flap box fractions (matches --shape).
   const FLAP_EDGE = [[0, .10], [.014, .20], [.04, .28], [.45, .92], [.48, .96], [.52, .96], [.55, .92], [.96, .28], [.986, .20], [1, .10]];
   // Upper outline of the three front folds together, in envelope fractions.
@@ -39,23 +37,25 @@
   const LETTER_REST = 0.12; // letter top inside the envelope, in envelope heights
 
   // Timeline, in milliseconds.
+  // The seal stays whole on the flap tip and lifts with it. The letter is drawn out of the
+  // pocket (letter up, envelope down) and stays behind the front folds until its lower edge
+  // has fully cleared them; only then does it come forward to the reading position.
   const T = {
-    straighten: [0, 560],
-    sealPress: [0, 170],
-    sealCrack: [170, 700],
-    flap: [280, 1080],
-    letterVisible: 560,
-    letterRise: 1000,
-    letterFree: 2000,
-    envelopeFade: [2050, 2650],
-    end: 2750,
+    straighten: [0, 520],
+    sealPress: [0, 150],
+    flap: [120, 940],
+    letterVisible: 600, // the flap is past upright: the seal on it is out of sight
+    letterRise: 900,
+    letterFree: 2250,
+    envelopeFade: [2250, 2900],
+    end: 3000,
   };
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeInOut = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
-  const easeIn = (t) => t * t * t;
+  const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
   const seg = (t, [a, b], ease = easeInOut) => ease(clamp((t - a) / (b - a)));
 
   // Monotone cubic Hermite through points; optional starting slope.
@@ -119,7 +119,7 @@
   }
 
   function clearInline() {
-    for (const el of [scene, flap, flapFront, flapLining, flapShadow, seal, sealLeft, sealRight, letterView, letter, envelope]) {
+    for (const el of [scene, flap, flapFront, flapLining, flapShadow, seal, letterView, letter, envelope]) {
       el.removeAttribute("style");
     }
   }
@@ -163,27 +163,27 @@
     const letterH0 = s0 * F.h;
     const viewportBottom = window.innerHeight - stageBox.top;
 
-    // Envelope settles a little, then sinks while the letter is drawn out.
-    const settle = 0.05 * E.h;
-    // Letter top when it has just cleared the front folds.
-    const targetClear = F.y + 0.08 * E.h;
-    let sink = targetClear - 0.04 * E.h + letterH0 - E.y;
-    sink = clamp(sink, 0.12 * E.h, Math.max(0.12 * E.h, viewportBottom - E.y - 0.4 * E.h));
-    const clearTop = E.y + sink + 0.04 * E.h - letterH0;
-    const exit = 0.45 * E.h + 40;
+    // Envelope settles a little, then moves down while the letter is drawn up and out.
+    // When the pull ends the letter's lower edge sits just above the lowest point of the
+    // fold outline under its corners, so nothing of it is still inside the pocket.
+    const settle = 0.04 * E.h;
+    const cornerU = 0.5 - LETTER_IN_POCKET / 2;
+    const foldAtCorner = piecewise(FOLD_EDGE, cornerU);
+    const pullTop = F.y;
+    const sink = Math.max(settle + 0.1 * E.h, pullTop + letterH0 + 10 - foldAtCorner * E.h - E.y);
+    const exit = Math.max(0.5 * E.h, viewportBottom - (E.y + sink)) + 60;
 
-    const envelopeY = spline([0, 900, T.letterFree, T.end], [0, settle, sink, sink + exit]);
+    const envelopeY = spline([0, T.letterRise, T.letterFree, T.end], [0, settle, sink, sink + exit]);
     const envTop = (t) => E.y + envelopeY(t);
     const startTop = envTop(T.letterRise) + LETTER_REST * E.h;
-    const startSlope = (envelopeY(T.letterRise + 1) - envelopeY(T.letterRise - 1)) / 2;
-    const letterY = spline([T.letterRise, T.letterFree, T.end], [startTop, clearTop, F.y], startSlope);
+    const letterY = spline([T.letterRise, T.letterFree, T.end], [startTop, pullTop, F.y], 0);
 
     return { tilt, E, F, s0, envelopeY, envTop, letterY };
   }
 
   function envelopeAt(t) {
     const { E, envelopeY } = plan;
-    const k = lerp(1, .93, seg(t, [T.letterFree, T.end]));
+    const k = lerp(1, .94, seg(t, [T.letterFree, T.end]));
     const w = E.w * k;
     const h = E.h * k;
     const cy = E.cy + envelopeY(t);
@@ -233,22 +233,15 @@
       `translateY(${(env.y + env.h / 2 - E.cy + lift).toFixed(2)}px) perspective(1050px) rotateX(${tx}deg) rotateY(${ty}deg) rotateZ(${rz}deg) scale(${env.k})`;
     scene.style.opacity = String(1 - seg(t, T.envelopeFade));
 
-    // Seal: presses, gives way, the halves part and fall away.
-    const press = seg(t, T.sealPress, easeOut);
-    const crack = seg(t, T.sealCrack, easeIn);
-    const part = seg(t, [T.sealCrack[0], T.sealCrack[0] + 220], easeOut);
-    seal.style.transform = `${SEAL_TRANSFORM} scale(${1 + 0.045 * press * (1 - part)})`;
-    sealLeft.style.transform = `translate(${-6 * part - 4 * crack}%, ${2 * part + 46 * crack}%) rotate(${-7 * part - 16 * crack}deg)`;
-    sealRight.style.transform = `translate(${6 * part + 5 * crack}%, ${1 * part + 52 * crack}%) rotate(${6 * part + 19 * crack}deg)`;
-    const sealFade = String(1 - seg(t, [T.sealCrack[0] + 160, T.sealCrack[1]]));
-    sealLeft.style.opacity = sealFade;
-    sealRight.style.opacity = sealFade;
+    // Seal: a light press, then it stays whole on the flap tip and lifts with the flap.
+    const press = Math.sin(Math.PI * seg(t, T.sealPress, easeOut));
+    seal.style.transform = `${SEAL_TRANSFORM} scale(${(1 - 0.03 * press).toFixed(4)})`;
 
     // Flap turns on its real top fold; light and shadow change with the angle.
-    const angle = 180 * seg(t, T.flap);
+    const angle = 180 * seg(t, T.flap, easeInOutSine);
     const r = (angle * Math.PI) / 180;
     flap.style.transform = `rotateX(${angle.toFixed(2)}deg)`;
-    flapFront.style.filter = `brightness(${(1 - 0.3 * Math.sin(r)).toFixed(3)})`;
+    flapFront.style.filter = `brightness(${(1 - 0.18 * Math.sin(r)).toFixed(3)})`;
     flapLining.style.filter = `brightness(${(angle > 90 ? 0.62 + 0.38 * Math.sin(((angle - 90) / 90) * Math.PI / 2) : 0.6).toFixed(3)})`;
     flapShadow.style.setProperty("--flap-shadow", String(1 - clamp(angle / 55)));
 
@@ -263,7 +256,7 @@
     let cx;
     let top;
     if (t < T.letterFree) {
-      s = s0 * env.k;
+      s = s0;
       cx = env.cx;
       top = t < T.letterRise ? env.y + LETTER_REST * env.h : letterY(t);
     } else {
@@ -301,6 +294,8 @@
 
     state = "opening";
     letterView.inert = true;
+    // The entrance animations must not run again when the sealed view is hidden for measuring.
+    experience.classList.add("is-entered");
     // If the entrance is still running, land it before measuring the envelope.
     envelope.getAnimations().forEach((animation) => animation.finish());
     plan = makePlan();
@@ -317,17 +312,16 @@
     frameId = requestAnimationFrame(tick);
   }
 
-  // Handwriting: once the letter rests, its words are inked in one after another, left to
-  // right, as if written with the pen that travels along the line. The text itself is in the
-  // page from the start (and without JavaScript), so screen readers get it whole; only a mask
-  // on each word changes. A tap on the letter finishes the writing at once.
+  // Handwriting: once the letter rests, its words are inked one after another, left to
+  // right, as if being written on the paper. The text itself is in the page from the start
+  // (and without JavaScript), so screen readers get it whole; only a mask on each word
+  // changes. A tap on the letter finishes the writing at once.
   const WRITE = {
-    text: 12, // ms per character of body text
-    script: 48, // ms per character of script lettering
-    caps: 34,
-    word: 22, // pause between words
-    block: 320, // pause between paragraphs
-    lead: 260, // before the first stroke
+    text: 13, // ms per character
+    heading: 26,
+    word: 16, // pause between words
+    block: 300, // pause between paragraphs
+    lead: 200, // before the first stroke
   };
   const words = [];
   const blocks = [];
@@ -348,7 +342,7 @@
         const word = document.createElement("span");
         word.className = "w";
         word.textContent = part;
-        const kind = node.parentElement.closest(".script") ? "script" : node.parentElement.closest(".caps") ? "caps" : "text";
+        const kind = block.matches("h2, .signature") ? "heading" : "text";
         words.push({ el: word, chars: part.length, kind });
         fragment.append(word);
       }
@@ -358,18 +352,6 @@
   }
 
   const flourishPath = $(".flourish path");
-  const pen = document.createElement("span");
-  pen.className = "pen";
-  pen.setAttribute("aria-hidden", "true");
-  pen.innerHTML = '<svg viewBox="0 0 48 56" fill="none"><g transform="translate(4 52) rotate(35)">' +
-    '<rect x="-5.5" y="-62" width="11" height="37" rx="4.5" fill="#33241a"/>' +
-    '<rect x="-3.6" y="-59" width="2" height="30" rx="1" fill="#ffffff2e"/>' +
-    '<rect x="-4.6" y="-27" width="9.2" height="9" rx="1.6" fill="#1f1610"/>' +
-    '<path d="M0 0-4.2-12.5c-.5-2.2-.4-4 .2-5.7h8c.6 1.7.7 3.5.2 5.7Z" fill="#c9a06a"/>' +
-    '<path d="M0 0v-10.6" stroke="#5b4228" stroke-width=".8" stroke-linecap="round"/>' +
-    '<circle cy="-11.6" r="1" fill="#5b4228"/></g></svg>';
-  letter.append(pen);
-  const PEN_TIP = { x: 4 / 48, y: 52 / 56 }; // tip position inside the pen box
 
   if (words.length) experience.classList.add("will-write");
 
@@ -397,58 +379,28 @@
     experience.classList.add("is-writing");
     window.addEventListener("wheel", noteScroll, { passive: true });
     window.addEventListener("touchstart", noteScroll, { passive: true });
-    writing.frame = requestAnimationFrame(movePen);
+    writing.frame = requestAnimationFrame(follow);
   }
 
   function noteScroll() {
     if (writing) writing.userScrolled = true;
   }
 
-  function movePen(now) {
+  // Nothing moves over the paper: this only tracks which word is being written, to end the
+  // writing and to keep the line in view on small screens unless the reader scrolls.
+  function follow(now) {
     if (!writing) return;
     const t = now - writing.start;
     if (t >= writing.total) { completeWriting(); return; }
-    const plan = writing.plan;
-    let i = plan.findIndex((step) => t < step.end);
-    if (i < 0) {
-      pen.style.opacity = "0";
-      writing.frame = requestAnimationFrame(movePen);
-      return;
+    const step = writing.plan.find((item) => t < item.end);
+    if (step && t >= step.start && !writing.userScrolled && now > writing.scrollAt) {
+      const rect = step.word.el.getBoundingClientRect();
+      if (rect.bottom > window.innerHeight - 28) {
+        writing.scrollAt = now + 900;
+        window.scrollBy({ top: rect.bottom - window.innerHeight * 0.62, behavior: "smooth" });
+      }
     }
-    const step = plan[i];
-    const box = letter.getBoundingClientRect();
-    const rect = step.word.el.getBoundingClientRect();
-    const size = parseFloat(getComputedStyle(step.word.el).fontSize);
-    const pad = size * 0.35; // matches .w padding-block
-    const baseline = rect.bottom - pad - size * (step.word.kind === "script" ? 0.42 : 0.3);
-    let x;
-    let y = baseline;
-    if (t < step.start) {
-      // Travelling to the next word: glide from where the previous word ended.
-      const prev = plan[i - 1];
-      const from = prev ? prev.word.el.getBoundingClientRect() : rect;
-      const k = prev ? Math.min(1, (t - prev.end) / Math.max(1, step.start - prev.end)) : 1;
-      const fromX = prev ? from.right : rect.left;
-      const fromY = prev ? from.bottom - pad - size * 0.3 : baseline;
-      const jump = Math.abs(fromY - baseline) > size; // new line: lift the pen
-      x = jump ? rect.left : fromX + (rect.left - fromX) * k;
-      y = jump ? baseline : fromY + (baseline - fromY) * k - Math.sin(k * Math.PI) * size * 0.25;
-    } else {
-      const k = (t - step.start) / (step.end - step.start);
-      x = rect.left + rect.width * k;
-      y = baseline + Math.sin(k * Math.PI * step.word.chars) * size * 0.12;
-    }
-    const w = pen.offsetWidth;
-    const h = pen.offsetHeight;
-    pen.style.opacity = "1";
-    pen.style.transform = `translate(${(x - box.left - w * PEN_TIP.x).toFixed(1)}px, ${(y - box.top - h * PEN_TIP.y).toFixed(1)}px)`;
-
-    // Keep the pen in view on small screens unless the reader is scrolling on their own.
-    if (!writing.userScrolled && now > writing.scrollAt && rect.bottom > window.innerHeight - 28) {
-      writing.scrollAt = now + 900;
-      window.scrollBy({ top: rect.bottom - window.innerHeight * 0.62, behavior: "smooth" });
-    }
-    writing.frame = requestAnimationFrame(movePen);
+    writing.frame = requestAnimationFrame(follow);
   }
 
   function completeWriting() {
@@ -459,14 +411,12 @@
     window.removeEventListener("touchstart", noteScroll);
     experience.classList.remove("is-writing");
     experience.classList.add("is-written");
-    pen.removeAttribute("style");
   }
 
   function resetWriting() {
     if (writing) cancelAnimationFrame(writing.frame);
     writing = null;
     experience.classList.remove("is-writing", "is-written");
-    pen.removeAttribute("style");
   }
 
   // Tree lights: positions of the real bulbs in assets/christmas-tree.webp (percent x, y),
