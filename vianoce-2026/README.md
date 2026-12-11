@@ -10,13 +10,17 @@ python3 -m http.server 8765
 # http://localhost:8765/
 ```
 
+## Zverejnenie
+
+Naostro na https://www.revisual.sk/vianoce-2026/ (repozitár `revisualsk/revisual-web`, priečinok `public/vianoce-2026/`, `noindex`). Zmeny robte tu a skopírujte súbory `index.html`, `style.css`, `greeting.js` a `assets/` do webu.
+
 ## Súbory
 
 - `index.html`: obsah a presné znenie textov
 - `style.css`: vzhľad, stavy `sealed` → `opening` → `open`
 - `greeting.js`: jedna časová os (requestAnimationFrame) pre pečať, chlopňu, obálku a list
 - `assets/`: fonty Fraunces a Syne ako na revisual.sk (SIL OFL, `fonts-license.txt`), Pinyon Script na ozdobné slová, krémové logo ReVisual, zamat, pečať, fotografia stromčeka (vygenerovaná v Magnific)
-- `email/`: sprievodný e-mail (HTML a text) s odkazom `{{ODKAZ_NA_PRIANIE}}`, ktorý sa doplní po schválení
+- `email/`: sprievodný e-mail (HTML a text) s odkazom na https://www.revisual.sk/vianoce-2026/
 - `ZADANIE.md`: pôvodné zadanie
 
 ## Vizuál

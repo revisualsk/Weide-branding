@@ -4,7 +4,7 @@ Dobrý deň,
 
 pred sviatkami som vám chcela napísať pár slov. Nechávam vám ich v obálke.
 
-Otvoriť vianočné prianie: {{ODKAZ_NA_PRIANIE}}
+Otvoriť vianočné prianie: https://www.revisual.sk/vianoce-2026/
 
 Krásne Vianoce,
 Rebeka z ReVisual
