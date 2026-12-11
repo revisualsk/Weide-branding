@@ -316,11 +316,27 @@
     frameId = requestAnimationFrame(tick);
   }
 
-  // A missing engraving should leave clean paper, not a broken-image icon.
-  const engraving = $(".engraving img");
-  const hideEngraving = () => { engraving.parentElement.hidden = true; };
-  if (engraving.complete && engraving.naturalWidth === 0) hideEngraving();
-  else engraving.addEventListener("error", hideEngraving);
+  // Tree lights: positions of the real bulbs in assets/christmas-tree.webp (percent x, y),
+  // brightest first. Each gets its own rhythm so the tree twinkles rather than flashes.
+  const BULBS = [48.78,30.67,46.67,50.49,48.67,34.22,49.22,64.89,64.89,74.67,39.67,64.09,52.22,54.49,43.67,66.04,58.44,66.13,33.11,71.29,48.11,75.73,34.44,64.09,52.78,69.24,37.11,50.13,41.11,57.42,47.56,57.6,40.89,74.58,26.22,71.11,43.0,28.8,33.22,68.27,51.11,32.09,39.78,44.8,57.44,51.11,54.11,43.56,52.67,63.38,58.0,74.04,56.44,46.4,31.89,60.71,42.44,67.38,70.33,68.8,43.89,55.38,45.56,43.11,28.22,76.18,52.56,58.93,52.44,29.24,36.78,54.22,61.89,64.89,41.0,51.73,50.56,47.73,49.11,22.13,58.56,55.38,47.11,28.98,29.56,74.67,43.22,77.6,69.67,72.8,65.11,60.53,35.0,77.42,52.11,79.47,55.56,31.02,44.0,33.33,53.22,35.2,31.78,68.98,54.33,33.78,39.56,41.24,51.44,48.98,27.78,61.87,46.56,27.11,62.0,45.16,62.56,49.96,33.78,51.11,41.22,35.02,47.67,35.64,72.11,67.47,59.44,39.64,38.56,38.4,30.22,65.69,31.33,59.29,42.33,33.78,66.44,64.44,56.22,34.22,66.67,59.2,45.0,23.11,45.89,32.0,63.0,41.51,61.0,47.91,69.89,65.07,54.11,24.0,66.11,48.8,72.44,60.71,30.89,52.18,75.56,69.51,39.33,71.91,45.0,27.64,44.33,39.02,62.89,54.31,36.56,47.56,36.89,60.09,45.11,40.36,25.44,76.89,47.56,20.62];
+  const lights = $(".lights");
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const fragment = document.createDocumentFragment();
+  for (let i = 0; i < BULBS.length; i += 2) {
+    const bulb = document.createElement("span");
+    bulb.className = i / 2 < 20 ? "light glint" : "light";
+    bulb.style.cssText = `--x:${BULBS[i]}%;--y:${BULBS[i + 1]}%;--s:${(2.8 + random() * 2.2).toFixed(2)}%;` +
+      `--d:${(1.2 + random() * 2).toFixed(2)}s;--delay:${(-random() * 4).toFixed(2)}s;--g:${(2.6 + random() * 3).toFixed(2)}s`;
+    fragment.append(bulb);
+  }
+  lights.append(fragment);
+
+  // A missing photograph should leave clean paper, not a broken-image icon.
+  const photo = $(".photo img");
+  const hidePhoto = () => { $(".tree-row").hidden = true; };
+  if (photo.complete && photo.naturalWidth === 0) hidePhoto();
+  else photo.addEventListener("error", hidePhoto);
 
   // Without the logo file, fall back to a set wordmark.
   const logo = $(".logo");

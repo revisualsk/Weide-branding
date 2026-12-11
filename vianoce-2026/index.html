@@ -12,14 +12,15 @@
   <meta property="og:title" content="Vianočné prianie · ReVisual">
   <meta property="og:description" content="Pred sviatkami som vám chcela napísať pár slov.">
   <title>Vianočné prianie · ReVisual</title>
-  <meta name="claude:search" content="Interaktívne vianočné prianie od kreatívneho štúdia ReVisual. Návštevník otvorí krémovú obálku s patinovanou voskovou pečaťou na bordovom zamate a vysunie sa z nej list s rytinou stromčeka a poďakovaním. Moderná elegantná scéna s typografiou Fraunces a Syne; digitálny pozdrav, e-pohľadnica, vianočná karta.">
+  <meta name="claude:search" content="Interaktívne vianočné prianie od kreatívneho štúdia ReVisual. Návštevník otvorí krémovú obálku s patinovanou voskovou pečaťou na bordovom zamate a vysunie sa z nej list so zarámovanou fotkou trblietavého vianočného stromčeka a poďakovaním. Moderná elegantná scéna s typografiou Fraunces a Syne; digitálny pozdrav, e-pohľadnica, vianočná karta.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23a77a4a'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23e6c48f' stroke-width='1.5'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='32' fill='%23411420'%3ER%3C/text%3E%3C/svg%3E">
   <script>document.documentElement.classList.add("js")</script>
   <link rel="preload" href="assets/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fraunces-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script src="greeting.js?v=4" defer></script>
+  <link rel="preload" href="assets/pinyon-script-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script src="greeting.js?v=5" defer></script>
 </head>
 <body>
   <div class="experience" data-state="sealed">
@@ -63,17 +64,29 @@
 
       <section class="letter-view" id="greeting" aria-labelledby="wish-title">
         <article class="letter">
-          <div class="engraving" aria-hidden="true">
-            <span class="candle-star"></span>
-            <img src="assets/gold-fir.webp" width="216" height="216" alt="">
+          <h2 id="wish-title" tabindex="-1"><span class="caps">Zo srdca</span> <span class="script">ďakujem.</span></h2>
+
+          <div class="tree-row">
+            <span class="side" aria-hidden="true">Pokojné</span>
+            <figure class="mat" aria-hidden="true">
+              <span class="photo">
+                <img src="assets/christmas-tree.webp" width="900" height="1125" alt="">
+                <span class="tree-glow"></span>
+                <span class="lights"></span>
+                <span class="star"></span>
+              </span>
+            </figure>
+            <span class="side" aria-hidden="true">Vianoce</span>
           </div>
+
           <div class="letter-copy">
-            <h2 id="wish-title" tabindex="-1">Zo srdca <em>ďakujem.</em></h2>
-            <div class="letter-rule" aria-hidden="true"></div>
             <p>Veľa pre mňa znamená, že ste nám tento rok zverili kúsok toho, na čom vám záleží. Bola radosť tvoriť s&nbsp;vami.</p>
             <p>Prajem vám pokojné Vianoce. Také, keď po večeri zostanete ešte chvíľu pri stole, lebo je vám spolu dobre.</p>
-            <p class="signature">Rebeka z&nbsp;ReVisual</p>
+            <p class="signature"><span class="script">Rebeka</span> <span class="caps">z&nbsp;ReVisual</span></p>
+            <svg class="flourish" viewBox="0 0 220 44" fill="none" aria-hidden="true"><path d="M6 30c34-16 66-17 92-4 9 5 13 11 8 14-6 3-12-4-5-11 10-10 34-15 60-12 20 2 38 7 53 13" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
           </div>
+
+          <p class="imprint" aria-hidden="true">ReVisual · Vianoce 2026</p>
         </article>
         <button class="replay" type="button"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 7a4.5 4.5 0 1 0 1.4-3.3M2.5 2v2.6h2.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Prehrať znova</button>
       </section>

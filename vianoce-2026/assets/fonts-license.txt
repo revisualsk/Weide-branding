@@ -1,3 +1,4 @@
 Fraunces (Undercase Type, Phaedra Charles, Flavia Zimbardi) and Syne (Bonjour Monde, Lucas Descroix)
 are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org/
 The same WOFF2 subsets (latin, latin-ext) as on revisual.sk.
+Pinyon Script (Nicole Fally) is licensed under the SIL Open Font License, Version 1.1 (Google Fonts, latin and latin-ext subsets).
