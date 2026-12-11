@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#290d18">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Vianočné prianie od ReVisual. Pred sviatkami som vám chcela napísať pár slov.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="sk_SK">
+  <meta property="og:site_name" content="ReVisual">
+  <meta property="og:title" content="Vianočné prianie · ReVisual">
+  <meta property="og:description" content="Pred sviatkami som vám chcela napísať pár slov.">
+  <title>Vianočné prianie · ReVisual</title>
+  <meta name="claude:search" content="Interaktívne vianočné prianie od kreatívneho štúdia ReVisual. Návštevník otvorí krémovú obálku s patinovanou voskovou pečaťou na bordovom zamate a vysunie sa z nej list s rytinou stromčeka a poďakovaním. Elegantná tlačovina v štýle old money s typografiou Bodoni; digitálny pozdrav, e-pohľadnica, vianočná karta.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23a77a4a'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23e6c48f' stroke-width='1.5'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='32' fill='%23411420'%3ER%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/bodoni-moda.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="assets/bodoni-moda-italic.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="greeting.js?v=3" defer></script>
+</head>
+<body>
+  <div class="experience" data-state="sealed">
+    <div class="backdrop" aria-hidden="true">
+      <div class="velvet"></div>
+      <div class="room-light"></div>
+    </div>
+    <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <header class="masthead">
+      <span class="wordmark">ReVisual<span>.</span></span>
+      <span class="occasion">Vianoce 2026</span>
+    </header>
+
+    <main class="stage">
+      <section class="sealed-view" aria-labelledby="greeting-title">
+        <div class="intro">
+          <h1 id="greeting-title">Vianočné <em>prianie</em></h1>
+          <p>Pred sviatkami som vám chcela napísať pár slov.</p>
+        </div>
+
+        <button class="open-envelope" type="button" aria-controls="greeting" aria-expanded="false">
+          <span class="envelope-scene" aria-hidden="true">
+            <span class="envelope">
+              <span class="envelope-back"></span>
+              <span class="fold fold-left"></span>
+              <span class="fold fold-right"></span>
+              <span class="fold fold-bottom"></span>
+              <span class="flap-shadow"><span></span></span>
+              <span class="flap">
+                <span class="flap-face flap-front"></span>
+                <span class="flap-face flap-lining"></span>
+              </span>
+              <span class="seal">
+                <span class="seal-half seal-left"></span>
+                <span class="seal-half seal-right"></span>
+              </span>
+            </span>
+          </span>
+          <span class="open-label">Otvorte obálku</span>
+        </button>
+      </section>
+
+      <section class="letter-view" id="greeting" aria-labelledby="wish-title">
+        <article class="letter">
+          <div class="letter-border" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="engraving" aria-hidden="true">
+            <span class="candle-star"></span>
+            <img src="assets/gold-fir.webp" width="216" height="216" alt="">
+          </div>
+          <div class="letter-copy">
+            <h2 id="wish-title" tabindex="-1">Zo srdca <em>ďakujem.</em></h2>
+            <div class="letter-rule" aria-hidden="true"></div>
+            <p>Veľa pre mňa znamená, že ste nám tento rok zverili kúsok toho, na čom vám záleží. Bola radosť tvoriť s&nbsp;vami.</p>
+            <p>Prajem vám pokojné Vianoce. Také, keď po večeri zostanete ešte chvíľu pri stole, lebo je vám spolu dobre.</p>
+            <p class="signature">Rebeka z&nbsp;ReVisual</p>
+          </div>
+        </article>
+        <button class="replay" type="button">Prehrať znova</button>
+      </section>
+    </main>
+  </div>
+
+  <noscript>
+    <style>
+      .sealed-view, .replay { display: none !important; }
+      .letter-view { display: grid !important; }
+    </style>
+  </noscript>
+</body>
+</html>
