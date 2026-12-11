@@ -614,6 +614,14 @@ button:focus-visible { outline: 1px solid #fff3d3; outline-offset: 6px; }
   .letter-rule { margin-block: 13px; }
 }
 
+@media (min-width: 721px) and (max-height: 860px) {
+  .masthead { padding-top: 30px; }
+  .stage { padding-block: 16px 40px; }
+  .intro h1 { font-size: clamp(46px, 9vh, 84px); }
+  .sealed-view, .open-envelope { gap: 26px; }
+  .open-envelope { width: min(100%, 60vh, 520px); }
+}
+
 @media (max-height: 600px) and (max-width: 720px) {
   .masthead { padding-top: 20px; }
   .intro h1 { font-size: 38px; }
