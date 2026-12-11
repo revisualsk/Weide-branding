@@ -283,6 +283,7 @@
     setState("open");
     letterView.inert = false;
     wishTitle.focus({ preventScroll: true });
+    if (!reducedMotion.matches) startWriting();
   }
 
   function open() {
@@ -314,6 +315,158 @@
       frameId = requestAnimationFrame(tick);
     };
     frameId = requestAnimationFrame(tick);
+  }
+
+  // Handwriting: once the letter rests, its words are inked in one after another, left to
+  // right, as if written with the pen that travels along the line. The text itself is in the
+  // page from the start (and without JavaScript), so screen readers get it whole; only a mask
+  // on each word changes. A tap on the letter finishes the writing at once.
+  const WRITE = {
+    text: 12, // ms per character of body text
+    script: 48, // ms per character of script lettering
+    caps: 34,
+    word: 22, // pause between words
+    block: 320, // pause between paragraphs
+    lead: 260, // before the first stroke
+  };
+  const words = [];
+  const blocks = [];
+  let writing = null;
+
+  for (const block of document.querySelectorAll("[data-write]")) {
+    const first = words.length;
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const parts = node.data.split(/([ \t\n\r]+)/);
+      if (parts.length === 1 && !parts[0].trim()) continue;
+      const fragment = document.createDocumentFragment();
+      for (const part of parts) {
+        if (!part) continue;
+        if (!part.trim()) { fragment.append(part); continue; }
+        const word = document.createElement("span");
+        word.className = "w";
+        word.textContent = part;
+        const kind = node.parentElement.closest(".script") ? "script" : node.parentElement.closest(".caps") ? "caps" : "text";
+        words.push({ el: word, chars: part.length, kind });
+        fragment.append(word);
+      }
+      node.replaceWith(fragment);
+    }
+    blocks.push({ first, last: words.length - 1 });
+  }
+
+  const flourishPath = $(".flourish path");
+  const pen = document.createElement("span");
+  pen.className = "pen";
+  pen.setAttribute("aria-hidden", "true");
+  pen.innerHTML = '<svg viewBox="0 0 48 56" fill="none"><g transform="translate(4 52) rotate(35)">' +
+    '<rect x="-5.5" y="-62" width="11" height="37" rx="4.5" fill="#33241a"/>' +
+    '<rect x="-3.6" y="-59" width="2" height="30" rx="1" fill="#ffffff2e"/>' +
+    '<rect x="-4.6" y="-27" width="9.2" height="9" rx="1.6" fill="#1f1610"/>' +
+    '<path d="M0 0-4.2-12.5c-.5-2.2-.4-4 .2-5.7h8c.6 1.7.7 3.5.2 5.7Z" fill="#c9a06a"/>' +
+    '<path d="M0 0v-10.6" stroke="#5b4228" stroke-width=".8" stroke-linecap="round"/>' +
+    '<circle cy="-11.6" r="1" fill="#5b4228"/></g></svg>';
+  letter.append(pen);
+  const PEN_TIP = { x: 4 / 48, y: 52 / 56 }; // tip position inside the pen box
+
+  if (words.length) experience.classList.add("will-write");
+
+  function startWriting() {
+    if (!words.length) return;
+    resetWriting();
+    let t = WRITE.lead;
+    const plan = [];
+    blocks.forEach((block, b) => {
+      if (b) t += WRITE.block;
+      for (let i = block.first; i <= block.last; i++) {
+        const word = words[i];
+        const duration = Math.max(90, word.chars * WRITE[word.kind]);
+        word.el.style.setProperty("--wt", `${t}ms`);
+        word.el.style.setProperty("--wd", `${duration}ms`);
+        plan.push({ word, start: t, end: t + duration });
+        t += duration + WRITE.word;
+      }
+    });
+    if (flourishPath) {
+      flourishPath.style.setProperty("--wt", `${t + 80}ms`);
+      t += 980;
+    }
+    writing = { plan, total: t, start: performance.now(), frame: 0, userScrolled: false, scrollAt: 0 };
+    experience.classList.add("is-writing");
+    window.addEventListener("wheel", noteScroll, { passive: true });
+    window.addEventListener("touchstart", noteScroll, { passive: true });
+    writing.frame = requestAnimationFrame(movePen);
+  }
+
+  function noteScroll() {
+    if (writing) writing.userScrolled = true;
+  }
+
+  function movePen(now) {
+    if (!writing) return;
+    const t = now - writing.start;
+    if (t >= writing.total) { completeWriting(); return; }
+    const plan = writing.plan;
+    let i = plan.findIndex((step) => t < step.end);
+    if (i < 0) {
+      pen.style.opacity = "0";
+      writing.frame = requestAnimationFrame(movePen);
+      return;
+    }
+    const step = plan[i];
+    const box = letter.getBoundingClientRect();
+    const rect = step.word.el.getBoundingClientRect();
+    const size = parseFloat(getComputedStyle(step.word.el).fontSize);
+    const pad = size * 0.35; // matches .w padding-block
+    const baseline = rect.bottom - pad - size * (step.word.kind === "script" ? 0.42 : 0.3);
+    let x;
+    let y = baseline;
+    if (t < step.start) {
+      // Travelling to the next word: glide from where the previous word ended.
+      const prev = plan[i - 1];
+      const from = prev ? prev.word.el.getBoundingClientRect() : rect;
+      const k = prev ? Math.min(1, (t - prev.end) / Math.max(1, step.start - prev.end)) : 1;
+      const fromX = prev ? from.right : rect.left;
+      const fromY = prev ? from.bottom - pad - size * 0.3 : baseline;
+      const jump = Math.abs(fromY - baseline) > size; // new line: lift the pen
+      x = jump ? rect.left : fromX + (rect.left - fromX) * k;
+      y = jump ? baseline : fromY + (baseline - fromY) * k - Math.sin(k * Math.PI) * size * 0.25;
+    } else {
+      const k = (t - step.start) / (step.end - step.start);
+      x = rect.left + rect.width * k;
+      y = baseline + Math.sin(k * Math.PI * step.word.chars) * size * 0.12;
+    }
+    const w = pen.offsetWidth;
+    const h = pen.offsetHeight;
+    pen.style.opacity = "1";
+    pen.style.transform = `translate(${(x - box.left - w * PEN_TIP.x).toFixed(1)}px, ${(y - box.top - h * PEN_TIP.y).toFixed(1)}px)`;
+
+    // Keep the pen in view on small screens unless the reader is scrolling on their own.
+    if (!writing.userScrolled && now > writing.scrollAt && rect.bottom > window.innerHeight - 28) {
+      writing.scrollAt = now + 900;
+      window.scrollBy({ top: rect.bottom - window.innerHeight * 0.62, behavior: "smooth" });
+    }
+    writing.frame = requestAnimationFrame(movePen);
+  }
+
+  function completeWriting() {
+    if (!writing) return;
+    cancelAnimationFrame(writing.frame);
+    writing = null;
+    window.removeEventListener("wheel", noteScroll);
+    window.removeEventListener("touchstart", noteScroll);
+    experience.classList.remove("is-writing");
+    experience.classList.add("is-written");
+    pen.removeAttribute("style");
+  }
+
+  function resetWriting() {
+    if (writing) cancelAnimationFrame(writing.frame);
+    writing = null;
+    experience.classList.remove("is-writing", "is-written");
+    pen.removeAttribute("style");
   }
 
   // Tree lights: positions of the real bulbs in assets/christmas-tree.webp (percent x, y),
@@ -360,9 +513,11 @@
   window.setTimeout(enter, 1200);
 
   opener.addEventListener("click", open);
+  letter.addEventListener("click", () => { if (writing) completeWriting(); });
 
   replay.addEventListener("click", () => {
     if (state !== "open") return;
+    resetWriting();
     clearInline();
     setState("sealed");
     opener.setAttribute("aria-expanded", "false");
