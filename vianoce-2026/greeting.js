@@ -108,6 +108,7 @@
     return {
       x: parseFloat(opener.style.getPropertyValue("--tilt-x")) || 0,
       y: parseFloat(opener.style.getPropertyValue("--tilt-y")) || 0,
+      lift: parseFloat(getComputedStyle(scene).getPropertyValue("--lift")) || 0,
     };
   }
 
@@ -227,8 +228,9 @@
     const tx = lerp(tilt.x, 0, seg(t, [0, 400]));
     const ty = lerp(tilt.y, 0, seg(t, [0, 400]));
     const env = envelopeAt(t);
+    const lift = lerp(tilt.lift, 0, seg(t, [0, 400]));
     scene.style.transform =
-      `translateY(${(env.y + env.h / 2 - E.cy).toFixed(2)}px) perspective(1050px) rotateX(${tx}deg) rotateY(${ty}deg) rotateZ(${rz}deg) scale(${env.k})`;
+      `translateY(${(env.y + env.h / 2 - E.cy + lift).toFixed(2)}px) perspective(1050px) rotateX(${tx}deg) rotateY(${ty}deg) rotateZ(${rz}deg) scale(${env.k})`;
     scene.style.opacity = String(1 - seg(t, T.envelopeFade));
 
     // Seal: presses, gives way, the halves part and fall away.
@@ -298,6 +300,8 @@
 
     state = "opening";
     letterView.inert = true;
+    // If the entrance is still running, land it before measuring the envelope.
+    envelope.getAnimations().forEach((animation) => animation.finish());
     plan = makePlan();
     resetTilt();
     render(0);
@@ -317,6 +321,27 @@
   const hideEngraving = () => { engraving.parentElement.hidden = true; };
   if (engraving.complete && engraving.naturalWidth === 0) hideEngraving();
   else engraving.addEventListener("error", hideEngraving);
+
+  // Without the logo file, fall back to a set wordmark.
+  const logo = $(".logo");
+  const logoFallback = () => {
+    const mark = document.createElement("span");
+    mark.className = "wordmark";
+    mark.textContent = "ReVisual";
+    logo.replaceWith(mark);
+  };
+  if (logo.complete && logo.naturalWidth === 0) logoFallback();
+  else logo.addEventListener("error", logoFallback, { once: true });
+
+  // Entrance starts once the fonts are in, so the headline does not jump mid-reveal.
+  let entered = false;
+  const enter = () => {
+    if (entered) return;
+    entered = true;
+    experience.classList.add("is-ready");
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(enter, enter);
+  window.setTimeout(enter, 1200);
 
   opener.addEventListener("click", open);
 

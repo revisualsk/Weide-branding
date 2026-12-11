@@ -15,9 +15,13 @@ python3 -m http.server 8765
 - `index.html`: obsah a presné znenie textov
 - `style.css`: vzhľad, stavy `sealed` → `opening` → `open`
 - `greeting.js`: jedna časová os (requestAnimationFrame) pre pečať, chlopňu, obálku a list
-- `assets/`: Bodoni Moda (SIL OFL, licencia v `bodoni-moda-license.txt`), zamat, pečať, rytina stromčeka
+- `assets/`: fonty Fraunces a Syne ako na revisual.sk (SIL OFL, `fonts-license.txt`), krémové logo ReVisual, zamat, pečať, rytina stromčeka
 - `email/`: sprievodný e-mail (HTML a text) s odkazom `{{ODKAZ_NA_PRIANIE}}`, ktorý sa doplní po schválení
 - `ZADANIE.md`: pôvodné zadanie
+
+## Vizuál
+
+Typografia a tlačidlá podľa revisual.sk: titulky Fraunces Light s kurzívou v hnedom tóne, texty a ovládanie v Syne, krémové pilulkové tlačidlo so šípkou (ako `.btn--light`), odkaz s podčiarknutím (ako `.link-arrow`). Po načítaní fontov nadpis vyjde po riadkoch zospodu, obálka sa zaostrí a po tlačidle prejde jemný lesk.
 
 ## Réžia (≈ 2,75 s)
 
