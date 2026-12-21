@@ -23,6 +23,13 @@
   src: url("assets/syne-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 300 500; font-display: swap;
+  src: url("assets/dm-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 300 500; font-display: swap;
+  src: url("assets/dm-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
 @font-face { font-family: "Pinyon Script"; font-style: normal; font-weight: 400; font-display: swap;
   src: url("assets/pinyon-script-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -667,6 +674,19 @@ button:focus-visible { outline: 2px solid var(--c-cream); outline-offset: 4px; }
 
 .letter .closing { margin-top: .8em; }
 
+/* The body of the wish is set in DM Sans; the heading and the signature stay handwritten. */
+.letter p:not(.signature):not(.imprint) {
+  max-width: 28em;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-size: clamp(15.5px, 1.25vw, 17px);
+  line-height: 1.68;
+  letter-spacing: .005em;
+}
+.letter p:not(.signature):not(.imprint) + p { margin-top: .9em; }
+.letter p.closing { margin-top: 1.3em; font-weight: 500; }
+
 .letter .signature {
   margin-top: .45em;
   font-size: clamp(36px, 4.4vh, 44px);
@@ -850,7 +870,7 @@ button:focus-visible { outline: 2px solid var(--c-cream); outline-offset: 4px; }
   .intro h1 { font-size: clamp(44px, 14.5vw, 56px); }
   .letter h2 { font-size: 28px; }
   .letter { padding-block: 24px 16px; }
-  .letter p { font-size: 20px; }
+  .letter p:not(.signature):not(.imprint) { font-size: 15px; }
   .letter .signature { font-size: 32px; }
 }
 
