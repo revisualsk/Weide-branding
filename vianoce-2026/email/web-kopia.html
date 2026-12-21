@@ -12,7 +12,7 @@
   </style>
 </head>
 <!--
-  Kópia na vloženie do Gmailu: otvorte stránku, Cmd+A, Cmd+C, v novom e-maile Cmd+V.
+  Kópia na vloženie do Gmailu: tlačidlo Skopírovať e-mail, potom v novom e-maile Cmd+V.
   Odkazy tak zostanú priame (koncept vytvorený cez Gmail API ich prepíše na google.com/url).
   Predmet: Malý vianočný pozdrav od ReVisual
   Obrázok vianocne-prianie.gif (640 x 480, zobrazený na 600 x 450): otvorené dvierka 24,
@@ -24,8 +24,11 @@
   Obrázok aj tlačidlo vedú na prianie. Tlačidlo je skutočný text, funguje aj bez obrázkov.
 -->
 <body style="margin:0;padding:0;background:#f4eee6;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Pred Vianocami som vám chcela poďakovať za dôveru.</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4eee6" style="background:#f4eee6;">
+  <div id="nastroj" style="position:sticky;top:0;z-index:2;background:#2b1f17;color:#f6ecdc;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;padding:14px 16px;text-align:center;">
+    <button id="kopirovat" type="button" style="font:bold 15px Helvetica,Arial,sans-serif;background:#f6ecdc;color:#2b1f17;border:0;border-radius:6px;padding:12px 22px;cursor:pointer;">Skopírovať e-mail</button>
+    <div id="stav" style="margin-top:8px;">Kliknite na tlačidlo, potom v Gmaile do tela nového e-mailu vložte Cmd+V.</div>
+  </div>
+  <div id="mail">  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4eee6" style="background:#f4eee6;">
     <tr>
       <td align="center" style="padding:32px 12px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#fbf8f3" style="max-width:600px;background:#fbf8f3;">
@@ -62,5 +65,32 @@
       </td>
     </tr>
   </table>
+  </div>
+  <script>
+  (function () {
+    var btn = document.getElementById("kopirovat");
+    var stav = document.getElementById("stav");
+    var mail = document.getElementById("mail");
+    function ok() { stav.textContent = "Skopírované. V Gmaile kliknite do tela e-mailu a stlačte Cmd+V."; }
+    function vyber() {
+      var r = document.createRange(); r.selectNode(mail);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      var hotovo = false;
+      try { hotovo = document.execCommand("copy"); } catch (e) {}
+      s.removeAllRanges();
+      if (hotovo) ok(); else stav.textContent = "Kopírovanie sa nepodarilo. Označte e-mail myšou a stlačte Cmd+C.";
+    }
+    btn.addEventListener("click", function () {
+      var html = mail.innerHTML;
+      var text = mail.innerText + "\n\nhttps://www.revisual.sk/vianoce-2026/";
+      if (navigator.clipboard && window.ClipboardItem) {
+        navigator.clipboard.write([new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([text], { type: "text/plain" })
+        })]).then(ok, vyber);
+      } else { vyber(); }
+    });
+  })();
+  </script>
 </body>
 </html>
