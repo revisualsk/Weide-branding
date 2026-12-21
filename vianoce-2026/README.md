@@ -20,7 +20,7 @@ Naostro na https://www.revisual.sk/vianoce-2026/ (repozitár `revisualsk/revisua
 - `style.css`: vzhľad, stavy `sealed` → `opening` → `open`
 - `greeting.js`: jedna časová os (requestAnimationFrame) pre pečať, chlopňu, obálku a list
 - `assets/`: fonty Fraunces a Syne ako na revisual.sk (SIL OFL, `fonts-license.txt`), Pinyon Script na ozdobné slová, krémové logo ReVisual, zamat, pečať, fotografia stromčeka (vygenerovaná v Magnific)
-- `email/`: sprievodný e-mail (HTML a text, predmet „Malý vianočný pozdrav od ReVisual“) s odkazom na https://www.revisual.sk/vianoce-2026/. Vizuál `vianocne-prianie.gif` (900 x 675, zobrazený na 600 x 450) je fotorealistická scéna z Magnific: otvorené dvierka 24, v nike stromček a obálka s pečaťou; animuje sa iba mihotanie svetielok a prvý snímok funguje aj samostatne. Statická verzia `vianocne-prianie.jpg` (1200 x 900), mobilný náhľad `nahlad-mobil.png`. Pod obrázkom je bordové textové tlačidlo, ktoré funguje aj bez obrázkov. Staršia scéna kalendára je v `email/advent/`.
+- `email/`: sprievodný e-mail (HTML a text, predmet „Malý vianočný pozdrav od ReVisual“) s odkazom na https://www.revisual.sk/vianoce-2026/. Vizuál `vianocne-prianie.gif` (640 x 480, zobrazený na 600 x 450) je fotorealistická scéna z Magnific: otvorené dvierka 24, v nike stromček a obálka s pečaťou. Obálka sa sama otvorí a vysunie sa list (video z Magnific), potom bliká stromček; prvý snímok funguje aj samostatne. Statická verzia `vianocne-prianie.jpg` (1200 x 900), mobilný náhľad `nahlad-mobil.png`. Pod obrázkom je bordové textové tlačidlo, ktoré funguje aj bez obrázkov. Staršia scéna kalendára je v `email/advent/`.
 - `ZADANIE.md`: pôvodné zadanie
 
 ## Vizuál
