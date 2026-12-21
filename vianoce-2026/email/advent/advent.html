@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<!-- Scéna pre animovanú grafiku v e-maile: adventný kalendár z bordového dreva, okienko 24
+     sa otvorí a vnútri svieti a bliká ten istý stromček ako v liste. Z tejto stránky sa
+     snímky zachytia (Playwright) a zložia do GIF; čas riadi ?t= alebo window.seek(ms). -->
+<style>
+@font-face { font-family: "Fraunces"; font-weight: 100 900; src: url("../../assets/fraunces-latin.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-weight: 100 900; src: url("../../assets/fraunces-latin-ext.woff2") format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: "Syne"; font-weight: 400 800; src: url("../../assets/syne-latin.woff2") format("woff2"); }
+@font-face { font-family: "Syne"; font-weight: 400 800; src: url("../../assets/syne-latin-ext.woff2") format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; }
+:root { --open: 1300ms; --openDur: 1500ms; --close: 6200ms; --closeDur: 900ms; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #2a0b12; }
+.scene { position: relative; width: 600px; height: 740px; overflow: hidden; background: #1f080e; }
+
+.door, .niche { position: absolute; }
+.door {
+  background: url("drevo.jpg") var(--bx, 0) var(--by, 0) / 1200px 1600px;
+  box-shadow:
+    inset 1.5px 1.5px 0 #ffffff1c, inset -2px -2px 0 #00000045,
+    inset 0 0 22px #00000030, 0 2px 3px #0000004d;
+}
+.door .n, .door .m { position: absolute; left: 22px; color: #f2c9c447; text-shadow: -1px -1px 0 #00000040, 1px 1px 0 #ffffff14; }
+.door .n { top: 16px; font: 300 40px/1 "Fraunces", serif; letter-spacing: -.02em; }
+.door .m { top: 64px; font: 500 15px/1 "Syne", sans-serif; letter-spacing: .08em; }
+
+/* Okienko 24 a jeho nika */
+.niche {
+  left: 154px; top: 152px; width: 292px; height: 344px;
+  background:
+    radial-gradient(ellipse 55% 42% at 50% 10%, #ffd9a0a6, #f0a26a3a 45%, transparent 75%),
+    radial-gradient(ellipse 70% 60% at 50% 64%, #ffb8702e, transparent 70%),
+    linear-gradient(180deg, #883832, #5c1b24 60%, #47131c);
+  box-shadow: inset 0 0 0 1px #00000066, inset 18px 0 26px -10px #00000080, inset -18px 0 26px -10px #00000070, inset 0 22px 30px -18px #00000080;
+  overflow: hidden;
+}
+/* Hĺbka niky: zadná stena je odsadená, steny a dno sú lichobežníky. */
+.wall { position: absolute; inset: 0; --d: 30px; }
+.wall.top { clip-path: polygon(0 0, 100% 0, calc(100% - var(--d)) var(--d), var(--d) var(--d)); background: linear-gradient(180deg, #2c0a11, #4b1820); }
+.wall.left { clip-path: polygon(0 0, var(--d) var(--d), var(--d) calc(100% - var(--d)), 0 100%); background: linear-gradient(90deg, #5a1d22, #8a3b34); }
+.wall.right { clip-path: polygon(100% 0, 100% 100%, calc(100% - var(--d)) calc(100% - var(--d)), calc(100% - var(--d)) var(--d)); background: linear-gradient(270deg, #33090f, #5e1f26); }
+.wall.floor { clip-path: polygon(0 100%, var(--d) calc(100% - var(--d)), calc(100% - var(--d)) calc(100% - var(--d)), 100% 100%); background: linear-gradient(180deg, #9a4a3c, #6a2329); }
+.puck { position: absolute; left: 50%; top: 13px; width: 34px; height: 7px; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(ellipse, #fffbe8, #ffe3a8 50%, #ffc77a00 80%); box-shadow: 0 0 18px 6px #ffd9994d; }
+.tree { position: absolute; left: 51%; bottom: -14px; width: 268px; aspect-ratio: 900 / 1125; translate: -50% 0; }
+.tree img { display: block; width: 100%; height: 100%; filter: brightness(1.08) saturate(1.05) drop-shadow(0 10px 12px #1a050a99); }
+.glow { position: absolute; inset: 0; background: radial-gradient(ellipse 40% 40% at 50% 50%, #ffcf8a4d, transparent 72%); mix-blend-mode: screen; }
+
+.light {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s, 3.2%); aspect-ratio: 1; translate: -50% -50%;
+  border-radius: 50%; background: radial-gradient(circle, #fffdf2 0 16%, #ffdc98e6 30%, #ffb85a55 54%, transparent 72%);
+  mix-blend-mode: screen; animation: twinkle var(--d) var(--delay) ease-in-out infinite;
+}
+.light.glint::after {
+  content: ""; position: absolute; inset: -150%;
+  background: linear-gradient(90deg, transparent 47%, #fff4d2cc 50%, transparent 53%), linear-gradient(0deg, transparent 47%, #fff4d2cc 50%, transparent 53%);
+  -webkit-mask: radial-gradient(circle, #000 0, transparent 62%); mask: radial-gradient(circle, #000 0, transparent 62%);
+  opacity: 0; animation: glint var(--g) var(--delay) ease-in-out infinite;
+}
+.star { position: absolute; left: 50%; top: 13%; width: 24%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, #fff3cf 0 6%, #ffd68a99 20%, #ffb86b2e 45%, transparent 68%); mix-blend-mode: screen;
+  animation: starPulse 2.4s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: .1; transform: scale(.55); } 40% { opacity: 1; transform: scale(1.35); } 55% { opacity: .9; transform: scale(1.1); } 70% { opacity: .3; transform: scale(.8); } }
+@keyframes glint { 0%,55%,100% { opacity: 0; transform: scale(.4) rotate(0deg); } 70% { opacity: 1; transform: scale(1.25) rotate(25deg); } 85% { opacity: 0; transform: scale(.6) rotate(45deg); } }
+@keyframes starPulse { 0%,100% { opacity: .7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.15); } }
+
+/* Dvierka 24: otvárajú sa k divákovi doľava na pántoch pri ľavej hrane. */
+.hinge { position: absolute; left: 154px; top: 152px; width: 292px; height: 344px; perspective: 1100px; perspective-origin: 30% 50%; }
+.leaf { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d;
+  animation: swing var(--openDur) var(--open) cubic-bezier(.45, .05, .25, 1) both, shut var(--closeDur) var(--close) cubic-bezier(.6, 0, .4, 1) forwards; }
+.leaf .face { position: absolute; inset: 0; backface-visibility: hidden; }
+.leaf .back { transform: rotateY(180deg); filter: brightness(.62); }
+.leaf .front .n { top: 18px; left: 24px; font-size: 58px; color: #f6d3c766; }
+.leaf .front .m { top: 84px; left: 26px; font-size: 17px; color: #f6d3c766; }
+/* Svetlo z niky presvitá škárami zavretých dvierok. */
+.leak { position: absolute; left: 152px; top: 150px; width: 296px; height: 348px; box-shadow: 0 0 0 2px #ffcf8a59, 0 0 14px 2px #ffb86b40; border-radius: 2px;
+  animation: leak var(--openDur) var(--open) ease both; }
+@keyframes swing { from { transform: rotateY(0deg); } to { transform: rotateY(-104deg); } }
+@keyframes shut { from { transform: rotateY(-104deg); } to { transform: rotateY(0deg); } }
+@keyframes leak { to { opacity: 0; } }
+.leak.back-on { animation: none; opacity: 0; }
+
+/* Text dole cez dvierka, ako na predlohe */
+.shade { position: absolute; left: 0; right: 0; bottom: 0; height: 250px; background: linear-gradient(180deg, transparent, #1a060bcc 55%, #14040aee); }
+.title { position: absolute; left: 0; right: 0; top: 618px; text-align: center; color: #f6eee6; font: 300 44px/1 "Fraunces", serif; letter-spacing: -.02em; }
+.title em { font-style: italic; color: #e2b98f; }
+.sub { position: absolute; left: 0; right: 0; top: 676px; text-align: center; color: #e9dbd0; font: 400 15px/1.4 "Syne", sans-serif; letter-spacing: .02em; }
+</style>
+</head>
+<body>
+<div class="scene">
+  <!-- riadok 1 (čiastočne nad okrajom) -->
+  <div class="door" style="left:0;top:-28px;width:150px;height:176px;--bx:-30px;--by:-100px"><span class="n">18</span><span class="m">DEC</span></div>
+  <div class="door" style="left:154px;top:-28px;width:144px;height:176px;--bx:-300px;--by:-40px"><span class="n">19</span><span class="m">DEC</span></div>
+  <div class="door" style="left:302px;top:-28px;width:144px;height:176px;--bx:-520px;--by:-260px"><span class="n">20</span><span class="m">DEC</span></div>
+  <div class="door" style="left:450px;top:-28px;width:150px;height:176px;--bx:-760px;--by:-90px"><span class="n">21</span><span class="m">DEC</span></div>
+  <!-- stĺpce vedľa niky -->
+  <div class="door" style="left:0;top:152px;width:150px;height:170px;--bx:-90px;--by:-420px"><span class="n">22</span><span class="m">DEC</span></div>
+  <div class="door" style="left:0;top:326px;width:150px;height:170px;--bx:-150px;--by:-700px"></div>
+  <div class="door" style="left:450px;top:152px;width:150px;height:170px;--bx:-880px;--by:-520px"><span class="n">23</span><span class="m">DEC</span></div>
+  <div class="door" style="left:450px;top:326px;width:150px;height:170px;--bx:-990px;--by:-860px"></div>
+  <!-- spodné riadky -->
+  <div class="door" style="left:0;top:500px;width:150px;height:170px;--bx:-60px;--by:-1000px"><span class="n">25</span><span class="m">DEC</span></div>
+  <div class="door" style="left:154px;top:500px;width:144px;height:170px;--bx:-360px;--by:-1160px"><span class="n">26</span><span class="m">DEC</span></div>
+  <div class="door" style="left:302px;top:500px;width:144px;height:170px;--bx:-610px;--by:-1080px"><span class="n">27</span><span class="m">DEC</span></div>
+  <div class="door" style="left:450px;top:500px;width:150px;height:170px;--bx:-840px;--by:-1240px"><span class="n">28</span><span class="m">DEC</span></div>
+  <div class="door" style="left:0;top:674px;width:150px;height:120px;--bx:-200px;--by:-1400px"></div>
+  <div class="door" style="left:154px;top:674px;width:144px;height:120px;--bx:-420px;--by:-1330px"></div>
+  <div class="door" style="left:302px;top:674px;width:144px;height:120px;--bx:-700px;--by:-1420px"></div>
+  <div class="door" style="left:450px;top:674px;width:150px;height:120px;--bx:-950px;--by:-1380px"></div>
+
+  <div class="niche">
+    <span class="wall top"></span><span class="wall left"></span><span class="wall right"></span><span class="wall floor"></span>
+    <span class="puck"></span>
+    <div class="tree"><img src="stromcek-vyrez.png" alt=""><span class="glow"></span><span class="lights"></span><span class="star"></span></div>
+  </div>
+  <div class="leak"></div>
+  <div class="hinge"><div class="leaf">
+    <div class="face door front" style="inset:0;--bx:-480px;--by:-600px"><span class="n">24</span><span class="m">DEC</span></div>
+    <div class="face door back" style="inset:0;--bx:-130px;--by:-560px"></div>
+  </div></div>
+
+  <div class="shade"></div>
+  <div class="title">Vianočné <em>prianie</em></div>
+  <div class="sub">Za dvierkami je pre vás malý pozdrav.</div>
+</div>
+<script>
+const BULBS = [48.78,30.67,46.67,50.49,48.67,34.22,49.22,64.89,64.89,74.67,39.67,64.09,52.22,54.49,43.67,66.04,58.44,66.13,33.11,71.29,48.11,75.73,34.44,64.09,52.78,69.24,37.11,50.13,41.11,57.42,47.56,57.6,40.89,74.58,26.22,71.11,43.0,28.8,33.22,68.27,51.11,32.09,39.78,44.8,57.44,51.11,54.11,43.56,52.67,63.38,58.0,74.04,56.44,46.4,31.89,60.71,42.44,67.38,70.33,68.8,43.89,55.38,45.56,43.11,28.22,76.18,52.56,58.93,52.44,29.24,36.78,54.22,61.89,64.89,41.0,51.73,50.56,47.73,49.11,22.13,58.56,55.38,47.11,28.98,29.56,74.67,43.22,77.6,69.67,72.8,65.11,60.53,35.0,77.42,52.11,79.47,55.56,31.02,44.0,33.33,53.22,35.2,31.78,68.98,54.33,33.78,39.56,41.24,51.44,48.98,27.78,61.87,46.56,27.11,62.0,45.16,62.56,49.96,33.78,51.11,41.22,35.02,47.67,35.64,72.11,67.47,59.44,39.64,38.56,38.4,30.22,65.69,31.33,59.29,42.33,33.78,66.44,64.44,56.22,34.22,66.67,59.2,45.0,23.11,45.89,32.0,63.0,41.51,61.0,47.91,69.89,65.07,54.11,24.0,66.11,48.8,72.44,60.71,30.89,52.18,75.56,69.51,39.33,71.91,45.0,27.64,44.33,39.02,62.89,54.31,36.56,47.56,36.89,60.09,45.11,40.36,25.44,76.89,47.56,20.62];
+let seed = 7;
+const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const lights = document.querySelector(".lights");
+for (let i = 0; i < BULBS.length; i += 2) {
+  const b = document.createElement("span");
+  b.className = i / 2 < 20 ? "light glint" : "light";
+  b.style.cssText = `--x:${BULBS[i]}%;--y:${BULBS[i + 1]}%;--s:${(3 + random() * 2.4).toFixed(2)}%;` +
+    `--d:${(1.2 + random() * 2).toFixed(2)}s;--delay:${(-random() * 4).toFixed(2)}s;--g:${(2.6 + random() * 3).toFixed(2)}s`;
+  lights.append(b);
+}
+// Deterministic time for capture: every animation is paused at the same moment.
+window.seek = (ms) => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = ms; });
+const t = new URLSearchParams(location.search).get("t");
+if (t !== null) document.fonts.ready.then(() => { window.seek(+t); document.body.dataset.ready = "1"; });
+</script>
+</body>
+</html>
