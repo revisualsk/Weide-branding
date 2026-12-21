@@ -16,6 +16,8 @@ Variant of the ReVisual Christmas greeting (`../vianoce-2026`) for COME WORKS, i
 - Copy page: https://www.comeworks.eu/weihnachten-2026/email.html with an „E-Mail kopieren“ button
   (copies text/html and text/plain), then paste into a new e-mail.
 - Subject: Ein kleiner Weihnachtsgruß von COME WORKS
-- `email/weihnachtsgruss.gif` (600 x 450, about 1.1 MB): recorded from the live page, sealed
-  envelope, opening, letter with heading. First frame is a full still for Outlook on Windows.
+- `email/weihnachtsgruss.gif` (640 x 480, about 1.35 MB): photoreal advent door 24 in dark teal,
+  tree, toy tower crane, helmet and an envelope with the CW seal (Magnific scene, numbers on the
+  other doors retouched, real CW seal composited); Seedance video of the flap opening with the
+  seal intact. First frame is the full still for Outlook on Windows.
   Static fallback: `email/weihnachtsgruss.jpg`.
