@@ -20,7 +20,7 @@ Naostro na https://www.revisual.sk/vianoce-2026/ (repozitár `revisualsk/revisua
 - `style.css`: vzhľad, stavy `sealed` → `opening` → `open`
 - `greeting.js`: jedna časová os (requestAnimationFrame) pre pečať, chlopňu, obálku a list
 - `assets/`: fonty Fraunces a Syne ako na revisual.sk (SIL OFL, `fonts-license.txt`), Pinyon Script na ozdobné slová, krémové logo ReVisual, zamat, pečať, fotografia stromčeka (vygenerovaná v Magnific)
-- `email/`: sprievodný e-mail (HTML a text) s odkazom na https://www.revisual.sk/vianoce-2026/
+- `email/`: sprievodný e-mail (HTML a text) s odkazom na https://www.revisual.sk/vianoce-2026/ a animovanou obálkou `vianocne-prianie.gif` (600 x 560, celá je odkaz)
 - `ZADANIE.md`: pôvodné zadanie
 
 ## Vizuál
