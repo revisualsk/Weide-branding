@@ -10,3 +10,12 @@ Variant of the ReVisual Christmas greeting (`../vianoce-2026`) for COME WORKS, i
 - Same behaviour as the original: no database, tracking or forms; prefers-reduced-motion shows
   the letter at once; without JavaScript the wish text is visible; focus moves to the letter heading.
 - Address: https://www.comeworks.eu/weihnachten-2026/ (noindex), uploaded as a plain folder next to WordPress.
+
+## E-mail
+
+- Copy page: https://www.comeworks.eu/weihnachten-2026/email.html with an „E-Mail kopieren“ button
+  (copies text/html and text/plain), then paste into a new e-mail.
+- Subject: Ein kleiner Weihnachtsgruß von COME WORKS
+- `email/weihnachtsgruss.gif` (600 x 450, about 1.1 MB): recorded from the live page, sealed
+  envelope, opening, letter with heading. First frame is a full still for Outlook on Windows.
+  Static fallback: `email/weihnachtsgruss.jpg`.
