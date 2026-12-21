@@ -9,4 +9,4 @@ Variant of the ReVisual Christmas greeting (`../vianoce-2026`) for COME WORKS, i
   generated in Magnific; tree light positions in `greeting.js` (BULBS) match this photo.
 - Same behaviour as the original: no database, tracking or forms; prefers-reduced-motion shows
   the letter at once; without JavaScript the wish text is visible; focus moves to the letter heading.
-- Planned address after approval: https://www.revisual.sk/vianoce-2026-comeworks/ (noindex).
+- Address: https://www.comeworks.eu/weihnachten-2026/ (noindex), uploaded as a plain folder next to WordPress.
